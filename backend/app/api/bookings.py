@@ -5,7 +5,12 @@ from app.api.dependencies import get_current_user
 from app.database import get_db
 from app.models import User
 from app.schemas.bookings import BookingCreate, BookingResponse
-from app.services.booking_service import BookingError, book_tickets
+from app.services.booking_service import (
+    BookingError,
+    book_tickets,
+    cancel_booking,
+    list_user_bookings,
+)
 
 
 router = APIRouter(prefix="/api/bookings", tags=["bookings"])
@@ -27,3 +32,32 @@ def create_booking(
         if str(exc) == "invalid_quantity":
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Quantity must be at least one")
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Not enough seats available")
+
+
+@router.get("/me", response_model=list[BookingResponse])
+def get_my_bookings(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return list_user_bookings(db, current_user.id)
+
+
+@router.post("/{booking_id}/cancel", response_model=BookingResponse)
+def cancel(
+    booking_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        return cancel_booking(db, current_user.id, booking_id)
+    except BookingError as exc:
+        message = str(exc)
+        if message == "booking_not_found":
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found")
+        if message == "not_owner":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the booking owner can cancel")
+        if message == "already_cancelled":
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Booking is already cancelled")
+        if message == "event_started":
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cancellation is closed after event start")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cancelled tickets could not be restored")
