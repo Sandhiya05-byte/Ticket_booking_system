@@ -120,6 +120,12 @@ python -m uvicorn app.main:app --app-dir backend --reload
 
 Copy `backend/.env.example` to `backend/.env` and replace secrets before deployment.
 
+Create demo accounts and upcoming events:
+
+```powershell
+& .\.venv\Scripts\python.exe backend/seed.py
+```
+
 ### Frontend
 
 ```powershell
