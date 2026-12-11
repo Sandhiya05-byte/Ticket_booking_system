@@ -9,7 +9,10 @@ A full-stack event ticket booking application built for the Incubyte Software Cr
 - Administrator and user roles
 - Event creation, update, deletion, search, filtering, and seat addition
 - Atomic ticket booking and availability control
+- 5×10 demo seat maps with available/booked/selected status colors
+- Simulated card/UPI checkout; no money is charged
 - Booking history and exact-once cancellation
+- Persistent in-app booking and cancellation notifications
 - Administrator dashboard metrics
 - Responsive React and Tailwind interface
 - REST API tested with Pytest and HTTPX
@@ -85,7 +88,16 @@ FastAPI routes are kept separate from Pydantic schemas, SQLAlchemy models, and b
 - `status`: `confirmed` or `cancelled`
 - `booked_at`, `cancelled_at`
 
+### Seat assignments, mock payments, and notifications
+
+- `event_seats`: each event's numbered seats; `current_booking_id` tracks current occupancy.
+- `booking_seats`: historical seat labels remain attached to a booking even after cancellation.
+- `mock_payments`: demo-only method, amount, success status, and reference; no payment data is collected and no money is charged.
+- `in_app_notifications`: per-user booking/cancellation confirmations with a read flag.
+
 Database constraints enforce positive quantities, non-negative prices/seats, available-seat ranges, and foreign-key integrity.
+
+Seat assignments are retained in booking history after cancellation while the seat itself becomes available again. Demo payments are stored as mock transactions, and confirmations appear in the authenticated in-app notifications view. Email and WhatsApp delivery are not configured.
 
 ## API overview
 
@@ -95,6 +107,7 @@ Database constraints enforce positive quantities, non-negative prices/seats, ava
 | POST | `/api/auth/login` | Public |
 | GET | `/api/users/me` | Authenticated |
 | GET | `/api/events` | Public |
+| GET | `/api/events/{event_id}/seats` | Public |
 | POST | `/api/events` | Admin |
 | PATCH | `/api/events/{event_id}` | Admin |
 | DELETE | `/api/events/{event_id}` | Admin |
@@ -102,6 +115,8 @@ Database constraints enforce positive quantities, non-negative prices/seats, ava
 | POST | `/api/bookings` | Authenticated |
 | GET | `/api/bookings/me` | Authenticated |
 | POST | `/api/bookings/{booking_id}/cancel` | Owner |
+| GET | `/api/notifications/me` | Authenticated |
+| PATCH | `/api/notifications/{notification_id}/read` | Owner |
 | GET | `/api/admin/dashboard` | Admin |
 | GET | `/health` | Public |
 
@@ -120,7 +135,7 @@ python -m uvicorn app.main:app --app-dir backend --reload
 
 Copy `backend/.env.example` to `backend/.env` and replace secrets before deployment.
 
-Create demo accounts and upcoming events:
+Create demo accounts and three upcoming 5×10 events:
 
 ```powershell
 & .\.venv\Scripts\python.exe backend/seed.py
@@ -146,7 +161,7 @@ npm run lint
 npm run build
 ```
 
-Latest verified backend result: **34 passed**, with **89% statement coverage**.
+Latest verified backend result: **45 passed**, with **89% statement coverage**.
 
 ## Screenshots
 
@@ -166,6 +181,8 @@ The AI assistance is also documented in this repository's commit trailers and or
 ## Limitations and future improvements
 
 - SQLite is sufficient for assessment and local use but not high-concurrency production deployments.
+- Demo card/UPI checkout records a simulated success; it does not contact a payment provider or charge money.
+- Booking confirmations are in-app only; email and WhatsApp providers are not configured.
 - The JWT is stored in localStorage for assessment simplicity. Production could use Secure HttpOnly cookies and refresh-token rotation.
 - Event deletion does not yet implement soft deletion for historical bookings.
 - Frontend automated browser workflow tests are not yet implemented.

@@ -148,6 +148,18 @@ def test_admin_can_delete_event(client, db):
     assert client.get("/api/events").json() == []
 
 
+def test_admin_can_delete_event_with_unbooked_seat_inventory(client, db):
+    token = admin_token(client, db)
+    headers = {"Authorization": f"Bearer {token}"}
+    created = client.post("/api/events", json=event_payload(), headers=headers)
+    event_id = created.json()["id"]
+    assert client.get(f"/api/events/{event_id}/seats").status_code == 200
+
+    response = client.delete(f"/api/events/{event_id}", headers=headers)
+
+    assert response.status_code == 204
+
+
 def test_event_cannot_start_in_the_past(client, db):
     token = admin_token(client, db)
     payload = event_payload()

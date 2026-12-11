@@ -23,7 +23,14 @@ def create_booking(
     current_user: User = Depends(get_current_user),
 ):
     try:
-        return book_tickets(db, current_user.id, payload.event_id, payload.quantity)
+        return book_tickets(
+            db,
+            current_user.id,
+            payload.event_id,
+            payload.quantity,
+            payload.seat_ids,
+            payload.payment_method,
+        )
     except BookingError as exc:
         if str(exc) == "event_not_found":
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
@@ -31,6 +38,8 @@ def create_booking(
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Past events cannot be booked")
         if str(exc) == "invalid_quantity":
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Quantity must be at least one")
+        if str(exc) == "seats_unavailable":
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="One or more selected seats are no longer available")
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Not enough seats available")
 
 

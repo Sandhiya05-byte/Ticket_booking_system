@@ -13,10 +13,30 @@ from app.schemas.events import (
     EventResponse,
     EventUpdate,
 )
+from app.schemas.bookings import EventSeatResponse
+from app.services.booking_service import BookingError, list_event_seats
 from app.services.event_service import add_seats, create_event, delete_event, list_events, update_event
 
 
 router = APIRouter(prefix="/api/events", tags=["events"])
+
+
+@router.get("/{event_id}/seats", response_model=list[EventSeatResponse])
+def get_seats(event_id: int, db: Session = Depends(get_db)):
+    try:
+        seats = list_event_seats(db, event_id)
+    except BookingError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    return [
+        {
+            "id": seat.id,
+            "label": seat.label,
+            "row_label": seat.row_label,
+            "seat_number": seat.seat_number,
+            "status": "booked" if seat.current_booking_id is not None else "available",
+        }
+        for seat in seats
+    ]
 
 
 @router.post("", response_model=EventResponse, status_code=status.HTTP_201_CREATED)

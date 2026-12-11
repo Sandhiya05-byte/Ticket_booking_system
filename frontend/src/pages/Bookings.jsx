@@ -47,7 +47,9 @@ export default function Bookings() {
               <div>
                 <p className="text-sm text-slate-500">Booking #{booking.id}</p>
                 <p className="mt-1 font-bold">{booking.quantity} ticket(s) for event #{booking.event_id}</p>
+                {booking.seat_labels?.length > 0 && <p className="mt-1 text-sm text-slate-600">Seats: {booking.seat_labels.join(', ')}</p>}
                 <p className="mt-1 text-slate-600">Total: ${booking.total_price}</p>
+                {booking.payment_method && <p className="mt-1 text-sm text-slate-500">Payment: {booking.payment_method.replace('demo_', '').toUpperCase()} (demo) · {booking.payment_status}</p>}
                 <p className={`mt-2 inline-block rounded-full px-2 py-1 text-xs font-medium ${booking.status === 'cancelled' ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-700'}`}>{booking.status}</p>
               </div>
               {booking.status !== 'cancelled' && <button onClick={() => cancel(booking.id)} className="self-start rounded-md border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Cancel</button>}

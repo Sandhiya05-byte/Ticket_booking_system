@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from app.core.security import hash_password
 from app.database import Base, engine, SessionLocal
-from app.models import Event, User, UserRole
+from app.models import Booking, Event, EventSeat, User, UserRole
 
 
 Base.metadata.create_all(bind=engine)
@@ -42,7 +42,7 @@ try:
             "venue": "Bengaluru",
             "category": "Technology",
             "ticket_price": 799.50,
-            "total_seats": 100,
+            "total_seats": 50,
             "days": 9,
         },
         {
@@ -51,7 +51,7 @@ try:
             "venue": "Pune",
             "category": "Music",
             "ticket_price": 499.00,
-            "total_seats": 80,
+            "total_seats": 50,
             "days": 14,
         },
         {
@@ -60,7 +60,7 @@ try:
             "venue": "Mumbai",
             "category": "Arts",
             "ticket_price": 299.00,
-            "total_seats": 120,
+            "total_seats": 50,
             "days": 21,
         },
     ]
@@ -80,6 +80,14 @@ try:
                 available_seats=item["total_seats"],
             )
             db.add(event)
+        if event.id is not None:
+            has_bookings = db.query(Booking.id).filter_by(event_id=event.id).first()
+            if has_bookings is None:
+                db.query(EventSeat).filter_by(event_id=event.id).delete(
+                    synchronize_session=False
+                )
+                event.total_seats = item["total_seats"]
+                event.available_seats = item["total_seats"]
 
     db.commit()
 finally:

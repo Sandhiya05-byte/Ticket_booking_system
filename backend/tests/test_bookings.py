@@ -59,6 +59,9 @@ def test_successful_booking_decreases_seats_and_snapshots_price(client, db):
     assert body["quantity"] == 3
     assert body["ticket_price"] == "500.00"
     assert body["total_price"] == "1500.00"
+    assert body["seat_labels"] == ["A1", "A2", "A3"]
+    assert body["payment_method"] == "demo_card"
+    assert body["payment_status"] == "succeeded"
     db.refresh(event)
     assert event.available_seats == 7
 
