@@ -6,6 +6,7 @@ certifi==2026.11.20
 cffi==2.1.1
 click==8.5.1
 colorama==0.4.6
+coverage==7.18.0
 cryptography==51.0.1
 dnspython==2.9.2
 ecdsa==0.19.2
@@ -27,6 +28,7 @@ pydantic-settings==2.16.4
 pydantic_core==2.50.5
 Pygments==2.21.0
 pytest==9.2.0
+pytest-cov==7.1.0
 python-dotenv==1.2.4
 python-jose==3.5.0
 python-multipart==0.0.34
